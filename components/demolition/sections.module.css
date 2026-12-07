@@ -1,0 +1,25 @@
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  color: #202322;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.55;
+}
+.layout h2, .layout h3 { line-height: 1.17; margin: 0 0 .75rem; }
+.layout h2 { font-size: clamp(1.55rem, 3vw, 2.25rem); }
+.layout p { margin: .45rem 0; }
+.panel, .order { border: 1px solid #d3d4d0; padding: clamp(1rem, 3vw, 2rem); scroll-margin-top: 5rem; }
+.panel { background: #fafaf7; }
+.machine { border-left: 4px solid #e9ac00; padding-left: 1rem; margin: 1.5rem 0; }
+.machine strong { font-size: 1.35rem; }
+.group { border-top: 1px solid #c8cac3; }
+.group summary { cursor: pointer; font-weight: 650; padding: .85rem .2rem; }
+.group ul { padding-inline-start: 1.45rem; margin: 0 0 1rem; }
+.order { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; background: #222524; color: #fafaf7; }
+.order ol { margin: 0; padding-inline-start: 1.4rem; }
+.actions { display: grid; text-align: center; gap: .5rem; }
+.actions a { color: inherit; padding: .65rem .9rem; }
+.actions .callback { background: #ffca41; color: #191a18; font-weight: 700; text-decoration: none; }
+.layout :focus-visible { outline: 3px solid #297ac5; outline-offset: 2px; }
+@media (max-width: 44rem) { .layout { grid-template-columns: 1fr; } .actions { width: 100%; } }
