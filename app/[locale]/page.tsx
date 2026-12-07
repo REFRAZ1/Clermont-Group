@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import {notFound} from "next/navigation";
 import {pageContent,projects,settings} from "@/lib/store";
 import {siteOrigin} from "@/lib/site-url";
-import {phoneLink} from "@/lib/text";
+import {demolitionRequestLabel,phoneLink} from "@/lib/text";
 import Navigation,{RequestLink} from "@/components/Navigation";
 import DemolitionSections from "@/components/demolition/DemolitionSections";
-import {Wordmark,SectionLinks,MessengerLinks} from "@/components/SiteLinks";
+import {SiteFooter} from "@/components/SiteLinks";
+import Portfolio from "@/components/portfolio/Portfolio";
 import Callback from "@/components/Callback";
 
 export const dynamic="force-dynamic";
@@ -40,32 +41,53 @@ export default async function Home({params}:Params){
   const s=settings().value,p=pageContent("uk").value,work=projects();
   const tel=phoneLink(s.phone),digits=tel.slice(5);
   const messengers:[string,string][]=[
-    // ["Viber",s.viber||"viber://chat?number=%2B"+digits],
-    // ["Telegram",s.telegram||"https://t.me/+"+digits],
-    // ["WhatsApp",s.whatsapp||"https://wa.me/"+digits]
+    ["Telegram",s.telegram||"https://t.me/+"+digits],
+    ["Viber",s.viber||"viber://chat?number=%2B"+digits],
+    ["WhatsApp",s.whatsapp||"https://wa.me/"+digits]
   ];
   const map="https://www.google.com/maps?q="+encodeURIComponent(s.lat+","+s.lon);
   const schema={"@context":"https://schema.org","@type":"Service",name:"Демонтажні роботи спецтехнікою",areaServed:{"@type":"Country",name:"Україна"},
     provider:{"@type":"Organization",name:"Клермон Груп",telephone:tel.slice(4),email:s.email},serviceType:["Демонтаж бетону","Демонтаж будівель","Демонтаж споруд"]};
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
-    <a className="skip" href="#main">До вмісту</a><Navigation phone={s.phone} tel={tel}/>
+    <a className="skip" href="#main">До вмісту</a><Navigation phone={s.phone} tel={tel} requestLabel={demolitionRequestLabel}/>
     <main id="main">
-      <section className="front"><div className="front-visual"><img src={s.hero} alt={s.hero==="/excavator.webp"?"Ілюстрація. "+p.heroAlt:p.heroAlt} fetchPriority="high"/>
-        <div className="photo-spec"><strong>{s.model}</strong><span>Стріла <b>{s.boom} м</b></span></div></div>
+      <section className="front"><div className="front-visual"><img src={s.hero} alt={s.hero==="/excavator.webp"?"Ілюстрація. "+p.heroAlt:p.heroAlt} fetchPriority="high"/></div>
         <div className="wrap front-inner"><div className="front-copy"><h1>Демонтажні <br/>роботи <em>по Україні</em></h1>
           <p>Демонтаж бетону, будівель і металоконструкцій. {p.intro}</p>
+          <div className="front-actions">
+            <RequestLink className="request front-request">Обговорити об’єкт</RequestLink>
+            <a className="equipment-link" href="#equipment">Переглянути техніку <span aria-hidden="true">↓</span></a>
+          </div>
         </div></div>
       </section>
-      <section id="about" className="about-band"><div className="wrap editorial about-layout"><div className="brand-plate"><img src="/company.webp" width="760" height="507" loading="lazy" alt="Клермон Груп — демонтажні роботи по всій Україні"/></div><div className="editorial-body"><h2>Про нас</h2><p className="lead">{p.about}</p>
-        <p>До нас звертаються, коли потрібно демонтувати фундамент після розбирання будинку, звільнити промислову ділянку або розібрати склад. Починаємо з опису завдання: що прибрати, що зберегти та який доступ до об’єкта має екскаватор.</p>
-        <h3>Техніка для вашого об’єкта</h3><p>Основна машина — {s.model} зі стрілою довжиною {s.boom} м. {p.extraBooms} {p.attachments} Склад техніки й умови оренди узгоджуємо для конкретної ділянки.</p>
-      </div></div></section>
-      <DemolitionSections content={p}/>
-      <section className="wrap portfolio" id="projects"><h2>Портфоліо робіт</h2>
-        {work.length?<div className="casegrid">{work.map(x=><article key={x.id}><h3>{x.texts.uk.title}</h3><small>{x.texts.uk.place}</small><p>{x.texts.uk.task}</p><p>{x.texts.uk.result}</p>
-          {x.photos.map((src,i)=><img key={src} loading="lazy" src={src} alt={x.texts.uk.title+" — фото "+(i+1)}/>)}</article>)}</div>:
-        <div className="portfolio-empty"><p>Готуємо до публікації фото виконаних робіт. Якщо вас цікавить об’єкт, подібний до вашого, опишіть його під час звернення.</p><RequestLink className="text-link">Запитати про схожий об’єкт</RequestLink></div>}
+      <section id="about" className="about-band">
+        <div className="wrap">
+          <div className="about-intro">
+            <div className="editorial-body">
+              <h2>Про нас</h2>
+              <p className="lead">{p.about}</p>
+              <p>До нас звертаються, коли потрібно демонтувати фундамент після розбирання будинку, звільнити промислову ділянку або розібрати склад. Починаємо з опису завдання: що прибрати, що зберегти та який доступ до об’єкта має екскаватор.</p>
+            </div>
+            <div className="brand-plate">
+              <img src="/company.webp" width="760" height="507" loading="lazy" alt="Клермон Груп — демонтажні роботи по всій Україні"/>
+            </div>
+          </div>
+          <div id="equipment" className="about-equipment">
+            <div className="equipment-copy">
+              <h3>Техніка для вашого об’єкта</h3>
+              <dl className="equipment-specs">
+                <div><dt>Основна машина</dt><dd>{s.model}</dd></div>
+                <div><dt>Довжина стріли</dt><dd>{s.boom}&nbsp;м</dd></div>
+              </dl>
+              <p>{p.extraBooms} {p.attachments}</p>
+              <p>Склад техніки й умови оренди узгоджуємо для конкретної ділянки.</p>
+            </div>
+            <img className="equipment-photo" src="/excavator-at-work.webp" width="1200" height="800" loading="lazy" alt="Ілюстрація. Гусеничний екскаватор довгою стрілою з гідроножицями розбирає бетонну стіну."/>
+          </div>
+        </div>
       </section>
+      <DemolitionSections content={p}/>
+      <Portfolio work={work}/>
       <section className="coverage"><div className="wrap coverage-grid"><div><h2>Виїжджаємо на об’єкти <em>по всій Україні</em></h2><p>У місті, селищі чи за його межами — почнімо з точки на карті. Повідомте, де розташований об’єкт, і ми обговоримо доставку екскаватора та дату виїзду.</p></div>
         <div className="route-panel"><h3>Як узгодити виїзд</h3><ol><li><strong>Населений пункт</strong><span>Назва громади або точка на карті.</span></li><li><strong>Під’їзд до майданчика</strong><span>Як дістатися до місця робіт.</span></li><li><strong>Бажана дата</strong><span>Коли техніка потрібна на об’єкті.</span></li></ol></div>
       </div></section>
@@ -75,12 +97,5 @@ export default async function Home({params}:Params){
         <div className="messengers">{messengers.map(([name,href])=><a key={name} href={href}>{name} <span aria-hidden="true">↗</span></a>)}</div>
         <p>{p.mapCaption}</p><a href={map} target="_blank" rel="noreferrer">Відкрити карту ↗</a>
       </div><Callback locale="uk"/></div><div className="wrap"><iframe className="map" title={p.mapCaption} src={map+"&z=12&output=embed"} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div></section>
-    </main><footer className="site-foot"><div className="wrap">
-      <div className="footer-grid">
-        <div className="foot-brand"><Wordmark/><p>Демонтажні роботи спецтехнікою по всій Україні.</p></div>
-        <nav aria-label="Навігація у футері"><h3>Розділи сайту</h3><SectionLinks/></nav>
-        <div className="foot-contact"><h3>Зв’язатися з нами</h3><a href={tel}>{s.phone}</a><a href={"mailto:"+s.email}>{s.email}</a><MessengerLinks links={messengers}/></div>
-      </div>
-      <div className="foot-base"><span>© {new Date().getFullYear()} Клермон Груп</span><a href="#main">На початок ↑</a></div>
-    </div></footer></>;
+    </main><SiteFooter phone={s.phone} tel={tel} email={s.email}/></>;
 }

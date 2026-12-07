@@ -8,28 +8,33 @@ import {database} from "@/lib/db";
 import {imageType} from "@/lib/image-type";
 import {contentKeys,locales,isLocale,type CaseText,type Locale,type PageContent} from "@/lib/text";
 import {settings,write} from "@/lib/store";
+import {adminUrl,readPage,readSection,type AdminSection} from "./sections";
 function field(f:FormData,k:string){return String(f.get(k)??"").trim()}
-function message(s:string):never{redirect("/admin?message="+encodeURIComponent(s))}
-async function guard(){if(!sessionOwner((await cookies()).get(sessionCookie)?.value))redirect("/admin")}
 function invalid(msg="Перевірте введені дані."):never{throw Error(msg)}
 function checked(v:string,max:number){if(!v||v.length>max)invalid();return v}
-async function commit(fn:()=>Promise<void>|void){
- await guard();
- try{await fn()}catch(err){message(err instanceof Error && /^[А-ЯҐЄІЇ]/u.test(err.message)?err.message:"Не вдалося зберегти зміни.")}
- revalidatePath("/[locale]","page");message("Збережено.");
+async function commit(section:AdminSection,fn:()=>Promise<void>|void,page=1){
+ if(!sessionOwner((await cookies()).get(sessionCookie)?.value))redirect(adminUrl(section,page));
+ try{await fn()}catch(err){
+   const message=err instanceof Error && /^[А-ЯҐЄІЇ]/u.test(err.message)?err.message:"Не вдалося зберегти зміни.";
+   redirect(adminUrl(section,page,message));
+ }
+ revalidatePath("/admin");
+ if(section!=="leads")revalidatePath("/[locale]","page");
+ redirect(adminUrl(section,page,"Збережено."));
 }
 export async function login(f:FormData){
  const password=fieldRaw(f,"password"),name=field(f,"login");
- if(!name || name.length>80 || !password || password.length>256)message("Перевірте логін і пароль.");
+ const section=readSection(f.get("section")),page=readPage(f.get("page"));
+ if(!name || name.length>80 || !password || password.length>256)redirect(adminUrl(section,page,"Перевірте логін і пароль."));
  const r=await loginOwner(name,password);
- if(r.status!==200)message(r.status===429?"Спробуйте пізніше.":"Перевірте логін і пароль.");
+ if(r.status!==200)redirect(adminUrl(section,page,r.status===429?"Спробуйте пізніше.":"Перевірте логін і пароль."));
  (await cookies()).set(sessionCookie,r.token,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:sessionSeconds});
- redirect("/admin");
+ redirect(adminUrl(section,page));
 }
 function fieldRaw(f:FormData,k:string){return String(f.get(k)??"")}
 export async function logout(){const jar=await cookies();revokeSession(jar.get(sessionCookie)?.value);jar.delete(sessionCookie);redirect("/admin")}
 export async function saveText(f:FormData){
- await commit(()=>{const l=field(f,"locale");if(!isLocale(l))invalid();const text={} as PageContent;
+ await commit("settings",()=>{const l=field(f,"locale");if(!isLocale(l))invalid();const text={} as PageContent;
  for(const k of contentKeys)text[k]=checked(field(f,k),3000);write(l,Number(f.get("revision")),text)});
 }
 async function photo(file:File){
@@ -41,7 +46,7 @@ type Photo=Awaited<ReturnType<typeof photo>>;
 function storePhoto(p:Photo){database().prepare("INSERT INTO media VALUES(?,?,?)").run(p.id,p.mime,p.bytes);return "/media/"+p.id}
 function transaction(work:()=>void){const db=database();db.exec("BEGIN IMMEDIATE");try{work();db.exec("COMMIT")}catch(err){db.exec("ROLLBACK");throw err}}
 export async function saveSettings(f:FormData){
- await commit(async()=>{const s=settings().value;
+ await commit("settings",async()=>{const s={...settings().value};
  for(const key of ["model","boom","phone","email","lat","lon","telegram","viber","whatsapp"] as const)s[key]=field(f,key);
  checked(s.model,100);
  if(!/^\d{1,3}([.,]\d{1,2})?$/.test(s.boom)||!/^\+?[\d ()-]{7,32}$/.test(s.phone)||!/^\d{7,15}$/.test(s.phone.replace(/\D/g,""))||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))invalid();
@@ -54,12 +59,12 @@ export async function saveSettings(f:FormData){
  });
 }
 export async function saveStatus(f:FormData){
- await commit(()=>{const status=field(f,"status");if(!["new","active","done"].includes(status))invalid();
+ await commit("leads",()=>{const status=field(f,"status");if(!["new","active","done"].includes(status))invalid();
  const res=database().prepare("UPDATE leads SET status=? WHERE id=? AND status=?").run(status,Number(f.get("id")),field(f,"previous"));
- if(!res.changes)invalid("Заявку вже оновлено. Перевірте її поточний статус.");});
+ if(!res.changes)invalid("Заявку вже оновлено. Перевірте її поточний статус.");},readPage(f.get("page")));
 }
 export async function saveCase(f:FormData){
- await commit(async()=>{const id=Number(f.get("id")),rev=Number(f.get("revision")),published=f.has("published")?1:0;
+ await commit("portfolio",async()=>{const id=Number(f.get("id")),rev=Number(f.get("revision")),published=f.has("published")?1:0;
  const texts={} as Record<Locale,CaseText>;
  for(const l of locales){const entry={} as CaseText;for(const k of ["title","place","task","result"] as const){
  const v=field(f,l+"-"+k);if(v.length>3000 || (published && (k==="title"||k==="task"||k==="result")&&!v))invalid("Для публікації заповніть назву, завдання й результат українською.");

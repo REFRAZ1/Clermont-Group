@@ -2,10 +2,10 @@
 import {useEffect,useRef,useState} from "react";
 import {Wordmark,SectionLinks} from "./SiteLinks";
 
-export function RequestLink({children="Заявка на демонтаж",className="request"}:{
-  children?:React.ReactNode; className?:string
+export function RequestLink({children,className="request"}:{
+  children:React.ReactNode; className?:string
 }){
-  return <a className={className} href="#callback" onClick={event=>{
+  return <a className={className} href="/uk#callback" onClick={event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     const form=document.getElementById("callback");
     if(!form)return;
@@ -16,7 +16,7 @@ export function RequestLink({children="Заявка на демонтаж",class
   }}>{children}<span aria-hidden="true">↗</span></a>;
 }
 
-export default function Navigation({phone,tel}:{phone:string;tel:string}){
+export default function Navigation({phone,tel,requestLabel}:{phone:string;tel:string;requestLabel:string}){
   const menu=useRef<HTMLDetailsElement>(null);
   const [compact,setCompact]=useState(false);
   useEffect(()=>{
@@ -45,12 +45,12 @@ export default function Navigation({phone,tel}:{phone:string;tel:string}){
     <div className="wrap head-contacts">
       <Wordmark/>
       <a className="head-phone" href={tel}>{phone}</a>
-      <RequestLink>Дізнатися вартість</RequestLink>
+      <RequestLink>{requestLabel}</RequestLink>
     </div>
     <div className="head-bottom"><div className="wrap head-row">
       <div className="compact-brand"><Wordmark/></div>
       <nav className="desktop-nav" aria-label="Головна навігація"><SectionLinks/></nav>
-      <div className="compact-action"><RequestLink/></div>
+      <div className="compact-action"><RequestLink>{requestLabel}</RequestLink></div>
       {compact && <details className="burger" ref={menu}>
         <summary aria-label="Меню" aria-controls="mobile-menu"><i/><i/><i/></summary>
         <nav id="mobile-menu" aria-label="Мобільна навігація" onClick={event=>{

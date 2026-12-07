@@ -1,5 +1,6 @@
 import { landingCopy } from "../components/demolition/copy.ts";
 export const locales = ["uk"] as const;
+export const demolitionRequestLabel = "Заявка на демонтаж";
 export type Locale = typeof locales[number];
 export function isLocale(s: string): s is Locale { return locales.some(l => l === s); }
 export const labels = {
