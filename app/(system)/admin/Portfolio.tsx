@@ -6,8 +6,9 @@ import styles from "./admin.module.css";
 const fields = [["title", "Назва роботи"], ["place", "Місце"], ["task", "Завдання"], ["result", "Результат"]] as const;
 
 function ProjectEditor({ item }: { item?: ProjectCase }) {
+  // The browser can toggle the native open attribute before React hydrates.
   return (
-    <details className={styles.disclosure}>
+    <details className={styles.disclosure} suppressHydrationWarning>
       <summary>
         {item ? <>
           {item.photos[0] && <img className={styles.cover} src={item.photos[0]} alt="" loading="lazy"/>}
