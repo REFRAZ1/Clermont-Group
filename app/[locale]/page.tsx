@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {notFound} from "next/navigation";
 import {pageContent,projects,settings} from "@/lib/store";
+import {siteOrigin} from "@/lib/site-url";
 import {phoneLink} from "@/lib/text";
 import Navigation,{RequestLink} from "@/components/Navigation";
 import DemolitionSections from "@/components/demolition/DemolitionSections";
@@ -9,13 +10,23 @@ import Callback from "@/components/Callback";
 
 export const dynamic="force-dynamic";
 type Params={params:Promise<{locale:string}>};
-const title="Демонтажні роботи по Україні — бетон, будівлі та споруди | Клермон Груп";
-const description="Клермон Груп виконує демонтаж бетону, фундаментів, будівель і металоконструкцій по Україні. Оренда екскаватора з оператором. Обговоріть ваш об’єкт і вартість робіт.";
-export async function generateMetadata():Promise<Metadata>{
-  const base=process.env.NEXT_PUBLIC_SITE_URL;
-  return {title,description,icons:{icon:"/monogram.png"},metadataBase:base?new URL(base):undefined,
-    alternates:base?{canonical:new URL("/uk",base).href}:undefined,
-    openGraph:{type:"website",locale:"uk_UA",title,description,...(base?{url:new URL("/uk",base).href,images:[new URL(settings().value.hero,base).href]}:{})}};
+const title = "Демонтаж бетону й будівель по Україні | Клермон Груп";
+const description = "Демонтуємо фундаменти, будівлі й металоконструкції. Оренда Caterpillar 345 C з оператором і стрілою 27 м по Україні.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await siteOrigin();
+  const page = new URL("/uk", base);
+  const image = new URL("/klermon-demontazh.jpg", base);
+  const alt = "Екскаватор на демонтажі будівлі та логотип Клермон Груп";
+  return {
+    title, description, metadataBase: base, icons: {icon: "/monogram.png"},
+    alternates: {canonical: page},
+    openGraph: {
+      type: "website", locale: "uk_UA", siteName: "Клермон Груп", url: page, title, description,
+      images: [{url: image, width: 1200, height: 630, type: "image/jpeg", alt}]
+    },
+    twitter: {card: "summary_large_image", title, description, images: [{url: image, alt}]}
+  };
 }
 
 const questions=[

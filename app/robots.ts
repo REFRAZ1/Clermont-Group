@@ -1,5 +1,6 @@
+import {siteOrigin} from "@/lib/site-url";
 import type { MetadataRoute } from "next";
-export default function robots():MetadataRoute.Robots{
-  const base=process.env.NEXT_PUBLIC_SITE_URL;
-  return {rules:{userAgent:"*",allow:"/",disallow:["/admin","/api/"]},...(base?{sitemap:new URL("/sitemap.xml",base).href}:{})};
+export default async function robots():Promise<MetadataRoute.Robots>{
+  const base=await siteOrigin();
+  return {rules:{userAgent:"*",allow:"/",disallow:["/admin","/api/"]},sitemap:new URL("/sitemap.xml",base).href};
 }
