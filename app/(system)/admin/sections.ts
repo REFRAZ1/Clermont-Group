@@ -1,13 +1,14 @@
 export const sections = {
   leads: "Заявки",
   settings: "Налаштування сайту",
+  services: "Послуги",
   portfolio: "Портфоліо",
 } as const;
 
 export type AdminSection = keyof typeof sections;
 
 export function readSection(value: unknown): AdminSection {
-  return value === "settings" || value === "portfolio" ? value : "leads";
+  return value === "settings" || value === "portfolio" || value === "services" ? value : "leads";
 }
 
 export function readPage(value: unknown) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {notFound} from "next/navigation";
-import {pageContent,projects,settings} from "@/lib/store";
+import {pageContent,portfolioVisibility,projects,settings} from "@/lib/store";
 import {siteOrigin} from "@/lib/site-url";
 import {demolitionRequestLabel,phoneLink} from "@/lib/text";
 import Navigation,{RequestLink} from "@/components/Navigation";
@@ -38,18 +38,18 @@ const questions=[
 ];
 export default async function Home({params}:Params){
   if((await params).locale!=="uk")notFound();
-  const s=settings().value,p=pageContent("uk").value,work=projects();
+  const s=settings().value,p=pageContent("uk").value;
+  const showPortfolio = portfolioVisibility().value.visible;
   const tel=phoneLink(s.phone),digits=tel.slice(5);
   const messengers:[string,string][]=[
     ["Telegram",s.telegram||"https://t.me/+"+digits],
     ["Viber",s.viber||"viber://chat?number=%2B"+digits],
     ["WhatsApp",s.whatsapp||"https://wa.me/"+digits]
   ];
-  const map="https://www.google.com/maps?q="+encodeURIComponent(s.lat+","+s.lon);
   const schema={"@context":"https://schema.org","@type":"Service",name:"Демонтажні роботи спецтехнікою",areaServed:{"@type":"Country",name:"Україна"},
     provider:{"@type":"Organization",name:"Клермон Груп",telephone:tel.slice(4),email:s.email},serviceType:["Демонтаж бетону","Демонтаж будівель","Демонтаж споруд"]};
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
-    <a className="skip" href="#main">До вмісту</a><Navigation phone={s.phone} tel={tel} requestLabel={demolitionRequestLabel}/>
+    <a className="skip" href="#main">До вмісту</a><Navigation phone={s.phone} tel={tel} requestLabel={demolitionRequestLabel} showPortfolio={showPortfolio}/>
     <main id="main">
       <section className="front"><div className="front-visual"><img src={s.hero} alt={s.hero==="/excavator.webp"?"Ілюстрація. "+p.heroAlt:p.heroAlt} fetchPriority="high"/></div>
         <div className="wrap front-inner"><div className="front-copy"><h1>Демонтажні <br/>роботи <em>по Україні</em></h1>
@@ -86,8 +86,8 @@ export default async function Home({params}:Params){
           </div>
         </div>
       </section>
-      <DemolitionSections content={p}/>
-      <Portfolio work={work}/>
+      <DemolitionSections/>
+      {showPortfolio && <Portfolio work={projects()}/>}
       <section className="coverage"><div className="wrap coverage-grid"><div><h2>Виїжджаємо на об’єкти <em>по всій Україні</em></h2><p>У місті, селищі чи за його межами — почнімо з точки на карті. Повідомте, де розташований об’єкт, і ми обговоримо доставку екскаватора та дату виїзду.</p></div>
         <div className="route-panel"><h3>Як узгодити виїзд</h3><ol><li><strong>Населений пункт</strong><span>Назва громади або точка на карті.</span></li><li><strong>Під’їзд до майданчика</strong><span>Як дістатися до місця робіт.</span></li><li><strong>Бажана дата</strong><span>Коли техніка потрібна на об’єкті.</span></li></ol></div>
       </div></section>
@@ -95,7 +95,6 @@ export default async function Home({params}:Params){
       <section id="contacts" className="contact-band"><div className="wrap contact-grid"><div><h2>Контакти</h2>
         <a className="contact-phone" href={tel}>{s.phone}</a><a className="email" href={"mailto:"+s.email}>{s.email}</a>
         <div className="messengers">{messengers.map(([name,href])=><a key={name} href={href}>{name} <span aria-hidden="true">↗</span></a>)}</div>
-        <p>{p.mapCaption}</p><a href={map} target="_blank" rel="noreferrer">Відкрити карту ↗</a>
-      </div><Callback locale="uk"/></div><div className="wrap"><iframe className="map" title={p.mapCaption} src={map+"&z=12&output=embed"} loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div></section>
-    </main><SiteFooter phone={s.phone} tel={tel} email={s.email}/></>;
+      </div><Callback locale="uk"/></div></section>
+    </main><SiteFooter phone={s.phone} tel={tel} email={s.email} showPortfolio={showPortfolio}/></>;
 }

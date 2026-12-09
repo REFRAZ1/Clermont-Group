@@ -1,6 +1,6 @@
-import { projects } from "@/lib/store";
+import { portfolioVisibility, projects } from "@/lib/store";
 import { locales, type ProjectCase } from "@/lib/text";
-import { saveCase } from "./actions";
+import { saveCase, savePortfolioVisibility } from "./actions";
 import styles from "./admin.module.css";
 
 const fields = [["title", "Назва роботи"], ["place", "Місце"], ["task", "Завдання"], ["result", "Результат"]] as const;
@@ -42,10 +42,18 @@ function ProjectEditor({ item }: { item?: ProjectCase }) {
 
 export default function Portfolio() {
   const work = projects(false);
+  const { value: { visible }, revision } = portfolioVisibility();
   return (
     <section>
       <h2 className={styles.heading}>Портфоліо <span>{work.length}</span></h2>
       <div className={styles.list}>
+        <form action={savePortfolioVisibility} className={`${styles.panel} ${styles.visibility}`}>
+          <span>Розділ на сайті <strong>{visible ? "видимий" : "прихований"}</strong></span>
+          <input type="hidden" name="revision" value={revision}/>
+          <button className={styles.secondary} name="visible" value={String(!visible)}>
+            {visible ? "Приховати портфоліо" : "Показати портфоліо"}
+          </button>
+        </form>
         <ProjectEditor/>
         {work.map(item => <ProjectEditor item={item} key={item.id}/>)}
       </div>

@@ -1,0 +1,19 @@
+.page { padding-block: clamp(20px, 3vw, 42px) clamp(48px, 6vw, 88px); overflow-wrap: anywhere; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #455450; font-weight: 600; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.hero, .details { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); }
+.hero { margin-top: 10px; border-top: 1px solid var(--line); padding-top: clamp(20px, 3vw, 44px); align-items: center; }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 1.8; object-fit: cover; }
+.group { margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--acid); color: #4b5a54; font-weight: 650; }
+.intro h1 { margin: 0; max-width: 20ch; font-size: clamp(36px, 4.5vw, 72px); letter-spacing: -.05em; line-height: 1.05; }
+.summary, .details p { max-width: 64ch; white-space: pre-line; color: #455450; }
+.summary { margin: 18px 0 0; font-size: clamp(18px, 1.5vw, 22px); }
+.details { margin-top: clamp(28px, 4vw, 62px); align-items: start; }
+.details h2 { margin: 0; font-size: clamp(23px, 2.2vw, 34px); }
+.details p { margin: 12px 0 0; font-size: clamp(16px, 1.2vw, 19px); }
+.brief { padding: clamp(20px, 2.4vw, 36px); background: #f1f2ed; border-top: 3px solid var(--acid); }
+.brief a { margin-top: 20px; }
+@media (max-width: 760px) {
+  .hero, .details { grid-template-columns: minmax(0, 1fr); }
+  .hero img { max-height: 300px; }
+}

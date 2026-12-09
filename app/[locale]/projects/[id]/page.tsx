@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteLinks";
 import ProjectPhotos from "@/components/portfolio/ProjectPhotos";
 import styles from "@/components/portfolio/portfolio.module.css";
 import { siteOrigin } from "@/lib/site-url";
-import { publishedProject, settings } from "@/lib/store";
+import { portfolioVisibility, publishedProject, settings } from "@/lib/store";
 import { demolitionRequestLabel, isLocale, phoneLink } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 
 const getProject = cache((locale: string, id: string) => {
   if (!isLocale(locale) || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) notFound();
+  if (!portfolioVisibility().value.visible) notFound();
   return publishedProject(Number(id)) ?? notFound();
 });
 
@@ -43,7 +44,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <a className="skip" href="#main">До вмісту</a>
-      <Navigation phone={phone} tel={tel} requestLabel={demolitionRequestLabel}/>
+      <Navigation phone={phone} tel={tel} requestLabel={demolitionRequestLabel} showPortfolio/>
       <main id="main" className={`wrap ${styles.detail}`}>
         <a className={styles.back} href="/uk#projects"><span aria-hidden="true">←</span> До портфоліо</a>
         <article className={styles.project}>
@@ -59,7 +60,7 @@ export default async function ProjectPage({ params }: Props) {
           <ProjectPhotos photos={project.photos} title={title}/>
         </article>
       </main>
-      <SiteFooter phone={phone} tel={tel} email={email}/>
+      <SiteFooter phone={phone} tel={tel} email={email} showPortfolio/>
     </>
   );
 }

@@ -16,7 +16,7 @@ export function RequestLink({children,className="request"}:{
   }}>{children}<span aria-hidden="true">↗</span></a>;
 }
 
-export default function Navigation({phone,tel,requestLabel}:{phone:string;tel:string;requestLabel:string}){
+export default function Navigation({phone,tel,requestLabel,showPortfolio}:{phone:string;tel:string;requestLabel:string;showPortfolio:boolean}){
   const menu=useRef<HTMLDetailsElement>(null);
   const [compact,setCompact]=useState(false);
   useEffect(()=>{
@@ -49,13 +49,13 @@ export default function Navigation({phone,tel,requestLabel}:{phone:string;tel:st
     </div>
     <div className="head-bottom"><div className="wrap head-row">
       <div className="compact-brand"><Wordmark/></div>
-      <nav className="desktop-nav" aria-label="Головна навігація"><SectionLinks/></nav>
+      <nav className="desktop-nav" aria-label="Головна навігація"><SectionLinks showPortfolio={showPortfolio}/></nav>
       <div className="compact-action"><RequestLink>{requestLabel}</RequestLink></div>
       {compact && <details className="burger" ref={menu}>
         <summary aria-label="Меню" aria-controls="mobile-menu"><i/><i/><i/></summary>
         <nav id="mobile-menu" aria-label="Мобільна навігація" onClick={event=>{
           if((event.target as Element).closest("a")&&menu.current)menu.current.open=false;
-        }}><SectionLinks/><a href={tel}>{phone}</a></nav>
+        }}><SectionLinks showPortfolio={showPortfolio}/><a href={tel}>{phone}</a></nav>
       </details>}
     </div></div>
   </header>;

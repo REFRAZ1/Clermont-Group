@@ -6,14 +6,11 @@ import styles from "./admin.module.css";
 const fieldGroups = [
   { title: "Техніка", fields: [["model", "Модель"], ["boom", "Довжина основної стріли, м"]] },
   { title: "Контакти", fields: [["phone", "Телефон"], ["email", "Пошта"], ["telegram", "Telegram"], ["viber", "Viber"], ["whatsapp", "WhatsApp"]] },
-  { title: "Карта", fields: [["lat", "Широта"], ["lon", "Довгота"]] },
 ] as const;
 
 const labels = {
   intro: "Короткий опис на першому екрані", about: "Про компанію", extraBooms: "Додаткові стріли",
-  attachments: "Навісне обладнання й техніка", mapCaption: "Орієнтир під контактами", heroAlt: "Опис головного фото",
-  group1: "Перша група", items1: "Послуги першої групи", group2: "Друга група", items2: "Послуги другої групи",
-  group3: "Третя група", items3: "Послуги третьої групи",
+  attachments: "Навісне обладнання й техніка", heroAlt: "Опис головного фото",
 };
 
 export default function Settings() {
@@ -42,13 +39,13 @@ export default function Settings() {
           const content = pageContent(locale);
           return (
             <details className={styles.disclosure} key={locale}>
-              <summary>Тексти й послуги</summary>
+              <summary>Тексти головної сторінки</summary>
               <form action={saveText} className={styles.editor}>
                 <input type="hidden" name="revision" value={content.revision}/>
                 <input type="hidden" name="locale" value={locale}/>
                 {contentKeys.map(key => <label key={key}>
-                  {labels[key]} {key.startsWith("items") && "(кожна з нового рядка)"}
-                  <textarea name={key} rows={key.startsWith("items") ? 5 : 2} defaultValue={content.value[key]} required maxLength={3000}/>
+                  {labels[key]}
+                  <textarea name={key} rows={2} defaultValue={content.value[key]} required maxLength={3000}/>
                 </label>)}
                 <button className={styles.primary}>Зберегти тексти</button>
               </form>

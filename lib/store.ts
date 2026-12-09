@@ -1,11 +1,32 @@
 import {database} from "./db";
+import {initialServiceGroups, type LegacyServiceLists, type ServiceGroup} from "./services";
 import {defaultContent,defaultSettings,type Locale,type Settings,type ProjectCase} from "./text";
 function read<T>(id:string,defaults:T){
   const row=database().prepare("SELECT revision,value FROM content WHERE id=?").get(id);
   return {value:row?{...defaults,...JSON.parse(String(row.value))} as T:defaults,revision:Number(row?.revision || 0)};
 }
 export const settings=()=>read<Settings>("shared", defaultSettings);
+export const portfolioVisibility = () => read("portfolio", { visible: false });
 export const pageContent=(l:Locale)=>read(l, defaultContent(l));
+const catalogKey = "services:uk";
+export function serviceCatalog() {
+  const empty = { groups: [] as ServiceGroup[] };
+  const catalog = read(catalogKey, empty);
+  if (catalog.revision) return catalog;
+  const legacy = read<LegacyServiceLists>("uk", {}).value;
+  const groups = initialServiceGroups(legacy);
+  database().prepare("INSERT OR IGNORE INTO content(id,revision,value) VALUES(?,1,?)")
+    .run(catalogKey, JSON.stringify({ groups }));
+  return read(catalogKey, empty);
+}
+export function writeServiceCatalog(revision: number, groups: ServiceGroup[]) {
+  write(catalogKey, revision, { groups });
+}
+export function publicServiceGroups() {
+  return serviceCatalog().value.groups.map(group => ({
+    ...group, items: group.items.filter(item => item.published),
+  })).filter(group => group.items.length);
+}
 export function write(id:string,revision:number,value:unknown){
   const db=database();
   const result=revision===0?db.prepare("INSERT OR IGNORE INTO content VALUES(?,1,?)").run(id,JSON.stringify(value)):

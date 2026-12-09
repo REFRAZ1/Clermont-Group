@@ -7,7 +7,8 @@ import {loginOwner,revokeSession,sessionCookie,sessionOwner,sessionSeconds} from
 import {database} from "@/lib/db";
 import {imageType} from "@/lib/image-type";
 import {contentKeys,locales,isLocale,type CaseText,type Locale,type PageContent} from "@/lib/text";
-import {settings,write} from "@/lib/store";
+import {serviceCatalog, settings, write, writeServiceCatalog} from "@/lib/store";
+import {newServiceSlug} from "@/lib/services";
 import {adminUrl,readPage,readSection,type AdminSection} from "./sections";
 function field(f:FormData,k:string){return String(f.get(k)??"").trim()}
 function invalid(msg="Перевірте введені дані."):never{throw Error(msg)}
@@ -20,6 +21,10 @@ async function commit(section:AdminSection,fn:()=>Promise<void>|void,page=1){
  }
  revalidatePath("/admin");
  if(section!=="leads")revalidatePath("/[locale]","page");
+ if(section==="services"){
+   revalidatePath("/[locale]/services/[slug]", "page");
+   revalidatePath("/sitemap.xml");
+ }
  redirect(adminUrl(section,page,"Збережено."));
 }
 export async function login(f:FormData){
@@ -35,7 +40,48 @@ function fieldRaw(f:FormData,k:string){return String(f.get(k)??"")}
 export async function logout(){const jar=await cookies();revokeSession(jar.get(sessionCookie)?.value);jar.delete(sessionCookie);redirect("/admin")}
 export async function saveText(f:FormData){
  await commit("settings",()=>{const l=field(f,"locale");if(!isLocale(l))invalid();const text={} as PageContent;
- for(const k of contentKeys)text[k]=checked(field(f,k),3000);write(l,Number(f.get("revision")),text)});
+ for(const k of contentKeys)text[k]=checked(field(f,k),3000);
+ serviceCatalog(); // Import legacy service lists before replacing the old landing-page document.
+ write(l,Number(f.get("revision")),text)});
+}
+export async function saveServiceGroup(f: FormData) {
+  await commit("services", () => {
+    const { groups } = serviceCatalog().value;
+    const group = groups.find(item => item.id === field(f, "group"));
+    if (!group) invalid();
+    group.name = checked(field(f, "name"), 3000);
+    group.description = checked(field(f, "description"), 3000);
+    writeServiceCatalog(Number(f.get("revision")), groups);
+  });
+}
+export async function saveService(f: FormData) {
+  await commit("services", async () => {
+    const { groups } = serviceCatalog().value;
+    const group = groups.find(item => item.id === field(f, "group"));
+    if (!group) invalid();
+    const slug = field(f, "slug");
+    const allItems = groups.flatMap(item => item.items);
+    const existing = allItems.find(item => item.slug === slug);
+    if (slug && !existing) invalid();
+    const name = checked(field(f, "name"), 3000);
+    const position = Number(f.get("position"));
+    if (!Number.isSafeInteger(position) || position < 1) invalid();
+    const item = {
+      slug: slug || newServiceSlug(name, new Set(allItems.map(item => item.slug))), name,
+      title: checked(field(f, "title"), 3000), summary: checked(field(f, "summary"), 3000),
+      scope: checked(field(f, "scope"), 8000), brief: checked(field(f, "brief"), 8000),
+      published: f.has("published"),
+      image: f.has("useGroupPhoto") ? undefined : existing?.image,
+    };
+    const file = f.get("image");
+    const upload = file instanceof File && file.size ? await photo(file) : null;
+    for (const section of groups) section.items = section.items.filter(entry => entry.slug !== slug);
+    transaction(() => {
+      if (upload) item.image = storePhoto(upload);
+      group.items.splice(Math.min(position - 1, group.items.length), 0, item);
+      writeServiceCatalog(Number(f.get("revision")), groups);
+    });
+  });
 }
 async function photo(file:File){
  if(file.size>5*1024*1024)invalid("Зображення має бути до 5 МБ.");
@@ -47,10 +93,9 @@ function storePhoto(p:Photo){database().prepare("INSERT INTO media VALUES(?,?,?)
 function transaction(work:()=>void){const db=database();db.exec("BEGIN IMMEDIATE");try{work();db.exec("COMMIT")}catch(err){db.exec("ROLLBACK");throw err}}
 export async function saveSettings(f:FormData){
  await commit("settings",async()=>{const s={...settings().value};
- for(const key of ["model","boom","phone","email","lat","lon","telegram","viber","whatsapp"] as const)s[key]=field(f,key);
+ for(const key of ["model","boom","phone","email","telegram","viber","whatsapp"] as const)s[key]=field(f,key);
  checked(s.model,100);
  if(!/^\d{1,3}([.,]\d{1,2})?$/.test(s.boom)||!/^\+?[\d ()-]{7,32}$/.test(s.phone)||!/^\d{7,15}$/.test(s.phone.replace(/\D/g,""))||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email))invalid();
- if(!s.lat||!s.lon||![s.lat,s.lon].every(n=>Number.isFinite(Number(n)))||Math.abs(Number(s.lat))>90||Math.abs(Number(s.lon))>180)invalid();
  for(const key of ["telegram","viber","whatsapp"] as const){
  if(s[key] && !(s[key].startsWith("https://") || (key==="viber"&&s[key].startsWith("viber://chat?"))))invalid("Перевірте посилання на месенджер.");
  }
@@ -62,6 +107,15 @@ export async function saveStatus(f:FormData){
  await commit("leads",()=>{const status=field(f,"status");if(!["new","active","done"].includes(status))invalid();
  const res=database().prepare("UPDATE leads SET status=? WHERE id=? AND status=?").run(status,Number(f.get("id")),field(f,"previous"));
  if(!res.changes)invalid("Заявку вже оновлено. Перевірте її поточний статус.");},readPage(f.get("page")));
+}
+export async function savePortfolioVisibility(f: FormData) {
+  await commit("portfolio", () => {
+    const visible = f.get("visible");
+    if (visible !== "true" && visible !== "false") invalid();
+    write("portfolio", Number(f.get("revision")), { visible: visible === "true" });
+    revalidatePath("/[locale]/projects/[id]", "page");
+    revalidatePath("/sitemap.xml");
+  });
 }
 export async function saveCase(f:FormData){
  await commit("portfolio",async()=>{const id=Number(f.get("id")),rev=Number(f.get("revision")),published=f.has("published")?1:0;

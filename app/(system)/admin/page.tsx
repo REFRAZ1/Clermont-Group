@@ -6,6 +6,7 @@ import { adminUrl, readPage, readSection, sections, type AdminSection } from "./
 import Leads from "./Leads";
 import Settings from "./Settings";
 import Portfolio from "./Portfolio";
+import Services from "./Services";
 import styles from "./admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Qu
         {notice}
         {section === "leads" && <Leads requestedPage={page}/>}
         {section === "settings" && <Settings/>}
+        {section === "services" && <Services/>}
         {section === "portfolio" && <Portfolio/>}
       </main>
     </div>
