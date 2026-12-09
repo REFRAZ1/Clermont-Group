@@ -12,8 +12,8 @@ export default function DemolitionSections() {
           <img loading="lazy" src={`/services/${group.id}.webp`} alt={groupPhotos[group.id]} width="640" height="430"/>
           <div>
             <h3>{group.name}</h3><p>{group.description}</p>
-            <ul>{group.items.map(item => <li key={item.slug}>
-              <a href={servicePath(item.slug)}>{item.name}<span aria-hidden="true">→</span></a>
+            <ul className="service-options">{group.items.map(item => <li key={item.slug}>
+              <a href={servicePath(item.slug)}>{item.name}</a>
             </li>)}</ul>
           </div>
         </article>)}
