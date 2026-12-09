@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { RequestLink } from "@/components/Navigation";
 import type { ProjectCase } from "@/lib/text";
 import styles from "./portfolio.module.css";
@@ -12,7 +11,7 @@ export default function Portfolio({ work }: { work: ProjectCase[] }) {
         <ul className={styles.grid}>
           {work.map(({ id, photos, texts }) => (
             <li key={id}>
-              <Link className={styles.card} href={`/uk/projects/${id}`}>
+              <a className={styles.card} href={`/uk/projects/${id}`}>
                 <div className={styles.cover}>
                   {photos[0] ? (
                     <Image src={photos[0]} alt="" fill
@@ -24,7 +23,7 @@ export default function Portfolio({ work }: { work: ProjectCase[] }) {
                   <h3>{texts.uk.title}</h3>
                   {texts.uk.place && <p className={styles.place}>{texts.uk.place}</p>}
                 </div>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
